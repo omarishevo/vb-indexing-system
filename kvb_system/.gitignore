@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+kvb_system.db
+uploads/*
+!uploads/.gitkeep
+data/extended_dataset.csv
+data/model.pkl
+.env

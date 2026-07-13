@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Apply for Indexing{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h3 class="section-title">Indexing Application Form</h3>
+  <div class="card card-elevated p-4">
+    <form method="POST" action="{{ url_for('apply') }}" enctype="multipart/form-data">
+
+      <h6 class="text-uppercase text-muted mb-3">Personal Details</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Full Name *</label>
+          <input type="text" class="form-control" name="full_name" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">ID / Passport Number *</label>
+          <input type="text" class="form-control" name="id_passport_number" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Gender *</label>
+          <select class="form-select" name="gender" required>
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Phone Number *</label>
+          <input type="text" class="form-control" name="phone_no" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Email *</label>
+          <input type="email" class="form-control" name="email" required>
+        </div>
+      </div>
+
+      <h6 class="text-uppercase text-muted mt-4 mb-3">Academic Details</h6>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">KCSE Year *</label>
+          <input type="number" class="form-control" name="kcse_year" min="1990" max="2026" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Category / Course Applied For *</label>
+          <select class="form-select" name="category" required>
+            <option value="">Select</option>
+            <option>Certificate in Animal Health and Production</option>
+            <option>Certificate in Animal Health and Range Managment</option>
+            <option>Upgrading to Certificate in Animal Health and Production</option>
+            <option>Upgrading Certificate in Animal Health and Production</option>
+            <option>Diploma in Animal Health and Production</option>
+            <option>Diploma in Animal Health and Range Managment</option>
+            <option>Upgrading to Diploma in Animal Health and Production</option>
+            <option>Bachelor of Science in Animal Health and Production</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Institution Name *</label>
+          <input type="text" class="form-control" name="institution_name" required
+                 placeholder="e.g. AHITI Kabete">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">College of Graduation</label>
+          <input type="text" class="form-control" name="college_of_graduation">
+        </div>
+      </div>
+
+      <h6 class="text-uppercase text-muted mt-4 mb-3">KCSE Subject Grades</h6>
+      <div class="row g-3">
+        {% for field, label in [
+          ('english_grade','English'), ('kiswahili_grade','Kiswahili'),
+          ('biology_grade','Biology'), ('chemistry_grade','Chemistry'),
+          ('mathematics_grade','Mathematics'), ('physics_grade','Physics'),
+          ('agriculture_grade','Agriculture')
+        ] %}
+        <div class="col-md-3 col-6">
+          <label class="form-label">{{ label }} *</label>
+          <select class="form-select" name="{{ field }}" required>
+            <option value="">--</option>
+            {% for g in valid_grades %}
+            <option value="{{ g }}">{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endfor %}
+      </div>
+
+      <h6 class="text-uppercase text-muted mt-4 mb-3">Supporting Documents</h6>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Document Type</label>
+          <select class="form-select" name="doc_type">
+            <option>KCSE Certificate</option>
+            <option>Academic Transcript</option>
+            <option>National ID / Passport Copy</option>
+            <option>Passport Photo</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Upload Files (PDF, JPG, PNG)</label>
+          <input type="file" class="form-control" id="documents" name="documents" multiple accept=".pdf,.jpg,.jpeg,.png">
+          <ul id="fileList" class="small text-muted mt-1"></ul>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex justify-content-end">
+        <button type="submit" class="btn kvb-btn btn-lg px-5">
+          <i class="bi bi-send me-1"></i> Submit Application
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

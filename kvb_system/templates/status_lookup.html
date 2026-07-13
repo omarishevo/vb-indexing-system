@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Check Application Status{% endblock %}
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card card-elevated p-4">
+        <h4 class="section-title">Check Application Status</h4>
+        <form method="POST">
+          <label class="form-label">Reference Number</label>
+          <input type="text" class="form-control mb-3" name="reference_no"
+                 placeholder="e.g. KVB-APP-202607-AB12CD" required>
+          <button type="submit" class="btn kvb-btn w-100">
+            <i class="bi bi-search me-1"></i> Check Status
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

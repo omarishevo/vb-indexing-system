@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ app.reference_no }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <h3 class="section-title mb-0">{{ app.full_name }} <small class="text-muted fs-6">{{ app.reference_no }}</small></h3>
+    <a href="{{ url_for('export_application_pdf', app_id=app.id) }}" class="btn kvb-btn-outline">
+      <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+    </a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card card-elevated p-4 mb-3">
+        <h6 class="text-muted mb-3">Application Details</h6>
+        <div class="row g-3">
+          <div class="col-md-6"><div class="small text-muted">ID/Passport</div><div class="fw-semibold">{{ app.id_passport_number }}</div></div>
+          <div class="col-md-6"><div class="small text-muted">Gender</div><div class="fw-semibold">{{ app.gender }}</div></div>
+          <div class="col-md-6"><div class="small text-muted">Phone</div><div class="fw-semibold">{{ app.phone_no }}</div></div>
+          <div class="col-md-6"><div class="small text-muted">Email</div><div class="fw-semibold">{{ app.email }}</div></div>
+          <div class="col-md-6"><div class="small text-muted">KCSE Year</div><div class="fw-semibold">{{ app.kcse_year }}</div></div>
+          <div class="col-md-6"><div class="small text-muted">Category</div><div class="fw-semibold">{{ app.category }}</div></div>
+          <div class="col-md-6"><div class="small text-muted">Qualification Level</div><div class="fw-semibold">{{ app.qualification_level }}</div></div>
+          <div class="col-md-6"><div class="small text-muted">Institution</div><div class="fw-semibold">{{ app.institution_name }}</div></div>
+        </div>
+
+        <hr>
+        <h6 class="text-muted mb-3">KCSE Grades</h6>
+        <div class="row g-2">
+          {% for label, val in [
+            ('English', app.english_grade), ('Kiswahili', app.kiswahili_grade),
+            ('Biology', app.biology_grade), ('Chemistry', app.chemistry_grade),
+            ('Mathematics', app.mathematics_grade), ('Physics', app.physics_grade),
+            ('Agriculture', app.agriculture_grade)
+          ] %}
+          <div class="col-auto">
+            <span class="badge bg-light text-dark border">{{ label }}: {{ val or '-' }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if app.documents %}
+      <div class="card card-elevated p-4">
+        <h6 class="text-muted mb-3">Uploaded Documents</h6>
+        <ul class="list-group">
+          {% for d in app.documents %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-paperclip me-2"></i>{{ d.original_name }} <span class="text-muted small">({{ d.doc_type }})</span></span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card card-elevated p-4 mb-3">
+        <h6 class="text-muted mb-3">System Assessment</h6>
+        <div class="mb-2">
+          <div class="small text-muted">Rule-Based Verdict</div>
+          <span class="badge fs-6 {{ 'badge-eligible' if app.rule_eligible else 'badge-not-eligible' }}">
+            {{ "Eligible" if app.rule_eligible else "Not Eligible" }}
+          </span>
+        </div>
+        <div class="mb-2">
+          <div class="small text-muted">Institution Approved</div>
+          <strong>{{ "Yes" if app.institution_approved else "No / Needs Review" }}</strong>
+        </div>
+        <div class="mb-2">
+          <div class="small text-muted">FFNN Prediction</div>
+          <strong>{{ app.ml_prediction or "N/A" }}
+            {% if app.ml_confidence %}({{ "%.1f"|format(app.ml_confidence*100) }}% confidence){% endif %}
+          </strong>
+        </div>
+        {% if reasons %}
+        <div class="mt-2">
+          <div class="small text-muted mb-1">Reasons</div>
+          <ul class="small mb-0">
+            {% for r in reasons %}<li>{{ r }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card card-elevated p-4">
+        <h6 class="text-muted mb-3">Admin Decision</h6>
+        <div class="mb-3">
+          Current status: <span class="badge badge-{{ app.status|lower }}">{{ app.status }}</span>
+        </div>
+        <form method="POST" action="{{ url_for('admin_application_decision', app_id=app.id) }}">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control mb-3" name="notes" rows="3">{{ app.admin_notes or '' }}</textarea>
+          <div class="d-flex gap-2">
+            <button type="submit" name="decision" value="Approved" class="btn btn-success flex-fill"
+                    data-confirm="Approve this application?">Approve</button>
+            <button type="submit" name="decision" value="Rejected" class="btn btn-danger flex-fill"
+                    data-confirm="Reject this application?">Reject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

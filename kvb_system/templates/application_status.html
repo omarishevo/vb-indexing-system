@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Application Status - {{ app.reference_no }}{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <div class="card card-elevated p-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <div>
+        <h4 class="mb-1">{{ app.full_name }}</h4>
+        <span class="text-muted">Reference: <strong>{{ app.reference_no }}</strong></span>
+      </div>
+      <span class="badge fs-6 badge-{{ app.status|lower }}">{{ app.status }}</span>
+    </div>
+
+    <hr>
+
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="small text-muted">Qualification Level</div>
+        <div class="fw-semibold">{{ app.qualification_level }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="small text-muted">Institution</div>
+        <div class="fw-semibold">{{ app.institution_name }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="small text-muted">Institution Approved</div>
+        <div class="fw-semibold">{{ "Yes" if app.institution_approved else "Pending Manual Review" }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="small text-muted">Rule-Based Verdict</div>
+        <div class="fw-semibold">
+          <span class="badge {{ 'badge-eligible' if app.rule_eligible else 'badge-not-eligible' }}">
+            {{ "Eligible" if app.rule_eligible else "Not Eligible" }}
+          </span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="small text-muted">FFNN Model Confidence</div>
+        <div class="fw-semibold">
+          {% if app.ml_prediction %}
+            {{ app.ml_prediction }} ({{ "%.1f"|format(app.ml_confidence * 100) }}%)
+          {% else %}
+            Not available
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="small text-muted">Submitted</div>
+        <div class="fw-semibold">{{ app.submitted_at.strftime('%d %b %Y, %H:%M') }}</div>
+      </div>
+    </div>
+
+    {% if reasons %}
+    <hr>
+    <h6 class="text-muted">Notes</h6>
+    <ul>
+      {% for r in reasons %}
+      <li>{{ r }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if app.admin_notes %}
+    <hr>
+    <h6 class="text-muted">Administrator Notes</h6>
+    <p>{{ app.admin_notes }}</p>
+    {% endif %}
+
+    <div class="alert alert-info mt-3 mb-0">
+      This is a preliminary system-generated assessment. Final indexing decisions are
+      confirmed by KVB administrators.
+    </div>
+  </div>
+</div>
+{% endblock %}

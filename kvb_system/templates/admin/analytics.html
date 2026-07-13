@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="container my-4">
+  <h3 class="section-title">Analytics</h3>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="card card-elevated p-4">
+        <h6 class="text-muted mb-3">Applications by Status</h6>
+        <canvas id="statusChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card card-elevated p-4">
+        <h6 class="text-muted mb-3">Applications by Qualification Level</h6>
+        <canvas id="levelChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card card-elevated p-4">
+        <h6 class="text-muted mb-3">Applications by Gender</h6>
+        <canvas id="genderChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card card-elevated p-4">
+        <h6 class="text-muted mb-3">Top Institutions</h6>
+        <canvas id="institutionChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const palette = ['#1F4E5F', '#2E8B8B', '#3E8E5A', '#C79A3B', '#B84C4C', '#7A5DC7'];
+
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ by_status.keys()|list|tojson }},
+    datasets: [{ data: {{ by_status.values()|list|tojson }}, backgroundColor: palette }]
+  }
+});
+
+new Chart(document.getElementById('levelChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ by_level.keys()|list|tojson }},
+    datasets: [{ label: 'Applications', data: {{ by_level.values()|list|tojson }}, backgroundColor: '#2E8B8B' }]
+  },
+  options: { plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('genderChart'), {
+  type: 'pie',
+  data: {
+    labels: {{ by_gender.keys()|list|tojson }},
+    datasets: [{ data: {{ by_gender.values()|list|tojson }}, backgroundColor: palette }]
+  }
+});
+
+new Chart(document.getElementById('institutionChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ by_institution.keys()|list|tojson }},
+    datasets: [{ label: 'Applications', data: {{ by_institution.values()|list|tojson }}, backgroundColor: '#C79A3B' }]
+  },
+  options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}
